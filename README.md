@@ -2,7 +2,7 @@
 
 把《SlimeFable》里的六只史莱姆带到现实里。伸手接住一只，拿苹果在它眼前晃两下，看看它什么时候张嘴。你也可以试试喂它一本书。
 
-> V0.4「万物皆可吞」预览分支。下方 Pages 链接指向已发布的稳定版。体验本分支请在本机运行。
+> V0.4「万物皆可吞」已上线。第一次玩，试试长按窗边的杯子，把它拖到史莱姆嘴边，等它张嘴再松手。
 
 **[🌱 在线体验](https://mahongzuo.github.io/SlimeFableAR/)** · [直接摸摸它](https://mahongzuo.github.io/SlimeFableAR/?demo) · **[下载源码 ZIP](https://github.com/Mahongzuo/SlimeFableAR/archive/refs/heads/main.zip)** · [玩法和测试](docs/GUIDE.md) · [角色与贴图](docs/ART.md) · [MIT 许可](LICENSE)
 
@@ -28,9 +28,9 @@
 
 需要 [Node.js 22](https://nodejs.org/)（含 npm）及支持 WebGL 2 的现代浏览器。**不用摄像头也能玩**。首次安装需要联网获取依赖和约 13 MB 的识别模型。
 
-**Windows**　下载 ZIP，解压到一个新文件夹，双击 `启动体验.cmd`。预览包自带构建，双击会打开 [V0.4 本机体验页](http://127.0.0.1:5274/)。源码包首次启动会安装依赖和构建。命令行运行 npm start 仍默认使用 5273，两个端口的成长记录相互独立。改了源码请用下面的开发模式。
+**Windows**　下载 ZIP，解压到一个新文件夹，双击 `启动体验.cmd`。首次启动会安装依赖、构建并打开 [本机体验页](http://127.0.0.1:5274/)。命令行运行 npm start 仍默认使用 5273，两个端口的成长记录相互独立。改了源码请用下面的开发模式。
 
-**开发模式**　前两行拉取已发布版。使用 V0.4 预览包时，在解压出的项目根目录直接执行最后两行。
+**开发模式**　前两行拉取已发布版。使用源码 ZIP 时，在解压出的项目根目录直接执行最后两行。
 
 ```sh
 git clone https://github.com/Mahongzuo/SlimeFableAR.git
