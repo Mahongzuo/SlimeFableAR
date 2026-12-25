@@ -19,7 +19,7 @@ function serve(req,res){
  }catch{res.writeHead(404);res.end()}
 }
 const port=Number(process.env.PORT||5273)
-const app=createServer(serve)
+export const app=createServer(serve)
 app.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+app.address().port))
 if(process.argv.includes('--lan')){
  const {TLS_CERT,TLS_KEY}=process.env
