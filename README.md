@@ -2,13 +2,17 @@
 
 把《SlimeFable》里的风史莱姆带到现实里。摊开手掌，等绿圈走满，它就会从桌上蹦到你手里。轻轻颠一下，看看是叶子先停下来，还是肚子先停下来。
 
-**[下载源码 ZIP](https://github.com/Mahongzuo/SlimeFableAR/archive/refs/heads/main.zip)** · [玩法和测试](docs/GUIDE.md) · [角色与贴图](docs/ART.md) · [MIT 许可](LICENSE)
+**[🌱 在线体验](https://mahongzuo.github.io/SlimeFableAR/)** · [直接摸摸它](https://mahongzuo.github.io/SlimeFableAR/?demo) · **[下载源码 ZIP](https://github.com/Mahongzuo/SlimeFableAR/archive/refs/heads/main.zip)** · [玩法和测试](docs/GUIDE.md) · [角色与贴图](docs/ART.md) · [MIT 许可](LICENSE)
 
 ![桌面试玩实录，摸头、按扁、掌心托举和旋转查看](docs/preview.gif)
 
-*A tiny AR pet for your browser. Hold it on your palm, pet it with your other hand, or play with a mouse. Run `npm ci` and `npm run dev` with Node.js 22. Original code and artwork in this repository are MIT licensed. Third-party components have their own terms.*
+*A tiny AR pet for your browser. Hold it on your palm, pet it with your other hand, or play with a mouse. [Play online](https://mahongzuo.github.io/SlimeFableAR/) or run locally with Node.js 22. Original code and artwork in this repository are MIT licensed. Third-party components have their own terms.*
 
 ## 先玩起来
+
+[打开网页版](https://mahongzuo.github.io/SlimeFableAR/)，点「先摸摸它」就能玩，无需安装。想让它跳到手上，点「打开相机」并允许访问。首次开启相机需要加载识别模型，建议用手机系统浏览器打开。
+
+## 本地开发
 
 需要 [Node.js 22](https://nodejs.org/)（含 npm）及支持 WebGL 2 的现代浏览器。**不用摄像头也能玩**。首次安装需要联网获取依赖和约 13 MB 的识别模型。
 
