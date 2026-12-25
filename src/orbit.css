@@ -1,0 +1,33 @@
+#orbit{display:flex;gap:6px;position:fixed;left:3vw;top:max(87px,calc(env(safe-area-inset-top) + 72px))}
+#orbit button{font-size:16px;color:#503921;min-height:38px;border:1.5px solid #67482c;border-radius:8px 12px 8px 7px;box-shadow:0 2px 3px #56381c42;background:#fff7df;padding:0 12px;gap:6px;transform:rotate(-1deg)}
+#orbit button[aria-pressed=true]{background:#427049;color:#fffce1}
+#orbit button svg{height:20px;width:22px}
+.rotating #stage{cursor:grab}
+.rotating #stage:active{cursor:grabbing}
+#palm{position:fixed;pointer-events:none;transform:translate(-50%,-50%);width:51px;height:51px;border-radius:50%;background:conic-gradient(#a2ff7f var(--progress,0%),#fff9dd8c 0);mask:radial-gradient(closest-side,transparent 78%,black 82%)}
+#aim{border-color:#fff7d9;box-shadow:0 2px 4px #37261440;background:#fff5cc28}
+#aim.ok{background:#d6ff952c;border-color:#dcffb1;box-shadow:0 0 0 2px #2c6d3c90,0 0 11px #a2ff6b80}
+#aim.ok::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:#ecffe0;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #356239ad}
+#detect{white-space:nowrap}
+#hint{max-width:min(90%,580px)}
+@media(max-width:740px),(max-aspect-ratio:107/100){
+ #orbit{top:max(112px,calc(env(safe-area-inset-top) + 105px))}
+ .trial #orbit{top:max(76px,calc(env(safe-area-inset-top) + 64px))}
+ #orbit button{font-size:14px;min-height:35px;padding:0 10px}
+ #mode{font-size:15px}
+}
+@media(max-height:520px) and (orientation:landscape){#orbit,.trial #orbit{top:76px}#detect{position:static}#mode{min-height:38px}}
+
+#joints{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+#detect{min-height:34px;gap:6px}
+#detect:before{content:"";width:7px;height:7px;background:#628244;border-radius:50%}
+#detect[aria-pressed=true]{background:#376441;color:#fff8d8}
+#detect[aria-pressed=true]:before{background:#bef598}
+
+#mitten{position:fixed;top:0;left:0;width:96px;height:80px;pointer-events:none;transform-origin:0 0;will-change:transform;filter:drop-shadow(1px 3px 2px #5732074d)}
+#mitten svg{stroke-width:3.65;display:block;width:100%;height:100%;overflow:visible}
+#mitten.under{z-index:-1;filter:drop-shadow(1px 5px 4px #57320741)}
+#mitten.under svg{stroke-width:1.35}
+#mitten.under svg [stroke-width]{stroke-width:1.05}
+#desk{z-index:-2}
+.small-hand #stage{cursor:none}

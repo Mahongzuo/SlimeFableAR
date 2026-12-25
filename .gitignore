@@ -1,0 +1,64 @@
+# Dependencies, build output and test reports
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Local records, camera QA, recordings and release archives
+/work/
+/qa/
+/docs/PROGRESS*.md
+/docs/QA*.md
+/captures/
+/recordings/
+/screenshots/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.zip
+*.7z
+*.rar
+
+# Local credentials and certificates
+.env
+.env.*
+!.env.example
+.npmrc
+.cert/
+certs/
+*.key
+*.pem
+*.crt
+*.cer
+*.pfx
+*.p12
+*.jks
+id_rsa
+id_ed25519
+*.local
+
+# Copied or fetched by tools/assets.mjs. Keep plane-worker.js in Git.
+/public/xr/
+/public/vision/wasm/
+/public/vision/opencv.js
+/public/vision/*.tflite
+/public/vision/*.task
+/public/THREE-LICENSE.txt
+/public/OPENCV-JS-LICENSE.txt
+/public/XR-LICENSE.txt
+/public/SlimeFableAR-LICENSE.txt
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.bak

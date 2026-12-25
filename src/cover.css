@@ -1,0 +1,60 @@
+@font-face{font-family:Brush;src:url('/brush.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Kai;src:url('/kai.woff2') format('woff2');font-display:swap}
+#poster,#breeze{display:none}
+.cover #stage canvas{display:none}
+.cover{color:#174934;background:#cfeef4}
+.cover #poster,.cover #breeze{display:block;position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#poster img{width:100%;height:100%;object-fit:cover;object-position:54% 55%}
+.cover .brand{font:bold italic clamp(20px,1.75vw,30px) Georgia,serif;letter-spacing:-.045em;text-shadow:none;gap:8px}
+.cover .brand img{width:1.6em}
+.cover #tools button{background:#ffffed52;border:1px solid #224c3836;backdrop-filter:none;color:#164836}
+.cover #tools button:hover{background:#fffceeaa}
+.cover main{left:6.5%;width:40%;top:43%;transform:translateY(-50%);text-align:center;font-family:Kai,KaiTi,serif}
+.cover h1{position:relative;display:inline-block;background:none;-webkit-text-fill-color:currentColor;color:#164c38;font:400 min(8.2vw,14vh)/1.18 Brush,KaiTi,serif;letter-spacing:-.045em;transform:rotate(-4deg);white-space:nowrap;margin:0 0 .38em;text-shadow:0 2px #fff9}
+.cover h1 svg{position:absolute;bottom:-.16em;left:7%;width:88%;height:auto;transform:rotate(2deg)}
+.cover main p{color:#274c3d;font-size:clamp(17px,1.52vw,30px);letter-spacing:.03em;line-height:1.5}
+.cover .actions{justify-content:center;gap:clamp(22px,2.6vw,52px);margin-top:clamp(24px,4.3vh,64px)}
+.cover .actions button{font-family:inherit;font-weight:400;font-size:clamp(18px,1.46vw,28px);height:clamp(48px,6.7vh,70px);padding:0 1.5em;min-height:0;line-height:1}
+.cover #start{color:#fff9dc;background:#22583e;border-radius:46% 49% 47% 44% / 65% 70% 60% 68%;border:0;box-shadow:inset 0 -3px 0 #133b2944,0 3px 0 #fffffc77}
+.cover #start:hover{background:#356e41;transform:rotate(-2deg)}
+.cover #demo{padding:0;color:#23533b;border:0;border-radius:0;background:none;backdrop-filter:none;gap:3px}
+.cover #demo span{font-family:system-ui;font-size:.85em}
+.cover #demo:hover{text-decoration:underline;text-underline-offset:6px}
+.cover .note{justify-content:center;font:400 clamp(12px,1vw,16px) Kai,KaiTi,serif;color:#3b5b4c;letter-spacing:0;margin-top:1.55vh}
+.cover #landingFoot{left:var(--side);transform:none;bottom:max(18px,env(safe-area-inset-bottom))}
+.cover #about{color:#25402d;font:15px Kai,KaiTi,serif;background:#fffce4d4;padding:0 16px;border-radius:24px}
+.cover dialog{color:#f4faff}
+#breeze i{position:absolute;top:5%;right:-6vw;width:clamp(14px,1.65vw,34px);aspect-ratio:2.7;background:linear-gradient(161deg,#bdda56 45%,#719c3e 50%);border-radius:100% 0 100% 0;animation:drift 16s linear infinite;opacity:.8}
+#breeze i:nth-child(2){top:48%;animation-delay:-6s;animation-duration:21s;scale:.7}
+#breeze i:nth-child(3){top:3%;animation-delay:-10s;animation-duration:26s;scale:.53}
+#breeze i:nth-child(4){top:59%;animation-delay:-14s;animation-duration:19s;scale:.92}
+#breeze i:nth-child(5){top:10%;animation-delay:-9s;animation-duration:15s;scale:1.14}
+@keyframes drift{0%{transform:translate(0,0) rotate(20deg)}30%{transform:translate(-33vw,7vh) rotate(92deg) rotateX(125deg)}65%{transform:translate(-73vw,-1vh) rotate(-45deg)}100%{transform:translate(-114vw,16vh) rotate(95deg) rotateX(-140deg)}}
+@media(prefers-reduced-motion:reduce){#breeze i{animation:none}}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:14/10){
+ #poster img{object-fit:fill}
+ .cover main{width:46%;left:2%}
+ .cover main p{font-size:1.95vw}
+}
+@media(max-aspect-ratio:4/5){
+ #poster img{object-fit:cover;object-position:50% 79%}
+ .cover main{left:0;top:30%;width:100%}
+ .cover h1{font-size:min(17.2vw,9.8vh);margin-bottom:.47em}
+ .cover main p{font-size:min(4.55vw,2.6vh)}
+ .cover .actions{margin-top:3vh;gap:7vw}
+ .cover .actions button{padding:0 1.15em;height:clamp(42px,6.1vh,64px);font-size:min(5vw,2.9vh)}
+ .cover .note{margin-top:1.5vh;font-size:clamp(12px,1.64vh,17px)}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:57/100){
+ #poster img{height:91%;object-position:50% 77%;position:absolute;bottom:0;mask-image:linear-gradient(transparent,#000 12%)}
+ .cover main{top:27%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .cover main{top:48%;width:44%;left:3%}
+ .cover .brand{font-size:16px}
+ .cover h1{font-size:min(8.5vw,14vh)}
+ .cover main p{font-size:min(2.1vw,4.1vh)}
+ .cover .actions{margin-top:3vh;gap:3vw}
+ .cover .actions button{height:38px;font-size:16px;padding:0 1em}
+ .cover .note{display:none}
+}

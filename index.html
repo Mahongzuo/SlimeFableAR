@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#cdebf5"><title>掌心史莱姆 · Digital Life</title>
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./src/style.css">
+</head>
+<body class="cover">
+<picture id="poster"><source media="(max-aspect-ratio: 4/5)" srcset="./tall.webp"><img src="./wide.webp" alt=""></picture>
+<div id="breeze" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="stage">
+  <picture id="desk" hidden><source media="(max-aspect-ratio: 4/5)" srcset="./desk-tall.webp"><img src="./table.webp" alt=""></picture><div id="feed"></div><canvas id="body"></canvas><canvas id="fx"></canvas>
+</div>
+<header>
+  <div class="brand"><img src="./mark.svg" alt="">SlimeFable</div>
+  <div id="tools">
+    <button id="sound" title="声音" aria-label="切换声音"></button>
+    <button id="help" title="怎么玩" aria-label="怎么玩"></button>
+    <button id="exit" hidden title="返回首页" aria-label="返回首页"></button>
+  </div>
+</header>
+<main id="home">
+
+  <h1>掌心史莱姆<svg aria-hidden="true" viewBox="0 0 360 36"><path d="M10 32Q145 -4 318 17Q151 4 10 32" fill="#357750" stroke="none"/><path d="M316 16q8-17 33-13-11 15-33 13" fill="#67983c" stroke="none"/></svg></h1>
+  <p>风把我吹来啦，能在你手心歇一会儿吗？</p>
+  <div class="actions">
+    <button id="start" class="primary">打开相机</button>
+    <button id="demo">先摸摸它<span aria-hidden="true"> ↗</span></button>
+  </div>
+  <div class="note" id="privacy">画面只在本机处理</div>
+</main>
+<div id="landingFoot"><button id="about">关于</button></div>
+<div id="live" hidden>
+  <div class="status"><button id="mode"></button><button id="detect" aria-label="显示手部关键点" title="切换识别辅助线" aria-pressed="false"></button></div>
+  <div id="aim" hidden></div>
+  <canvas id="joints" hidden></canvas>
+  <div id="palm" hidden aria-hidden="true"></div>
+  <div id="orbit" hidden><button id="spin" aria-label="旋转视角" aria-pressed="false" title="拖动查看各个角度">转一转</button><button id="front" hidden>回正</button></div>
+  <div id="dock">
+    <div id="hint" role="status" aria-live="polite"></div>
+    <div class="bar" id="liveBar">
+      <button id="reset" title="重新放置">重放</button>
+      <button id="shutter" aria-label="拍照" title="拍照"></button>
+      <button id="hat" aria-pressed="true" title="开关头顶互动">上头</button>
+    </div>
+    <div class="bar" id="demoBar" hidden><button id="carry">托起来</button><button id="toLive" class="primary">打开相机</button></div>
+  </div>
+</div>
+<a id="buildVersion" aria-live="polite"></a>
+<div id="msg" role="status" hidden></div>
+<dialog id="sheet">
+<button id="close" aria-label="关闭"></button>
+<div id="contents"></div>
+</dialog>
+<script type="module" src="./src/main.ts"></script>
+</body></html>
