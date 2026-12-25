@@ -143,12 +143,15 @@ export class Plane{
   if(!this.loading)this.loading=this.loadModel().catch(e=>{console.warn('Table detection:',e);this.loading=undefined})
   return this.loading
  }
+ objects(frame:HTMLCanvasElement){
+  return this.detector?.detect(frame).detections??[]
+ }
  private async loadModel(){
   const {FilesetResolver,ObjectDetector}=await import('@mediapipe/tasks-vision')
   const files=await FilesetResolver.forVisionTasks(new URL('vision/wasm',document.baseURI).href)
   this.detector=await ObjectDetector.createFromOptions(files,{
     baseOptions:{modelAssetPath:new URL('vision/table.tflite',document.baseURI).href,delegate:'CPU'},
-    runningMode:'IMAGE',categoryAllowlist:['dining table'],scoreThreshold:.29,maxResults:3
+    runningMode:'IMAGE',scoreThreshold:.29,maxResults:24
   })
  }
  reset(){
@@ -198,7 +201,7 @@ export class Plane{
    this.lastScan=now;this.capture(v,mirror,false)
    try{
     const {width:w,height:h}=this.canvas
-    const best=this.detector.detect(this.canvas).detections.find(d=>d.boundingBox&&d.boundingBox.width>w*.24)
+    const best=this.detector.detect(this.canvas).detections.find(d=>d.categories[0]?.categoryName==='dining table'&&d.boundingBox&&d.boundingBox.width>w*.24)
     const b=best?.boundingBox
     if(b){
      this.rect={top:b.originY,x:b.originX+b.width*.5,y:b.originY+b.height*.48,confidence:best.categories[0].score}

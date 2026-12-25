@@ -13,6 +13,12 @@ import {el,setup,msg,sheet,modal,icon,snapshot} from './controls'
 import './paper.css'
 import {effects} from './fx'
 import {clamp,dist,type Pt,type Anchor} from './types'
+import './friends.css'
+import {Feeding} from './feeding'
+import {Journal,habit,interact,type Kind} from './companions'
+import {snackSvg} from './snacks'
+import {Album} from './album'
+import {Tricks} from './tricks'
 setup()
 const version=import.meta.env.APP_VERSION
 const versionLabel=el<HTMLAnchorElement>('buildVersion')
@@ -85,6 +91,36 @@ let awaitingLock=false,pinned=false
 let approach:Anchor|undefined
 let lastVisible=false
 let resumeHead=false
+const book=new Journal(),tricks=new Tricks()
+function shown(){return mode==='demo'||mode==='live'&&lastVisible}
+const meals=new Feeding(pet,plane,cam,shown,kind=>record('eat',kind))
+const album=new Album(book,swap,()=>{
+  if(!shown()||pet.pressing||shot||meals.active||pet.flying){msg('等我站稳了再试吧');return}
+  msg('');pet.skillAt=clock();tricks.start();voice.play('head')
+})
+el('feedBtn').insertAdjacentHTML('afterbegin',snackSvg(0))
+function sync(){
+  pet.growth=book.pet.growth;pet.tendency=habit(book.pet);pet.bond=book.pet.hearts
+  gel.pattern=pet.bond>=80
+}
+function record(a:'stroke'|'lift'|'eat',kind?:Kind){
+ if(!shown()||sheet.open)return
+ const changed=interact(book.pet,a,kind)
+ book.save();sync()
+ if(changed)msg(['','开始主动靠近你了','学会了「'+book.spec.skill+'」','解锁了新的招呼','长出了星光花纹','获得「'+book.spec.title+'」'][Math.floor(pet.bond/20)])
+ else if(book.temporary)msg('当前仅临时保存，请导出备份')
+}
+pet.onAction=record
+function swap(){
+ meals.clear();releasePointer();mouse=null;tricks.start();shot=false
+ if(mode==='live'&&((pet.destination==='head'&&!tracker.perched)||(pet.destination==='hand'&&(!pet.hand.smooth||clock()-pet.hand.lastSeen>.3)))){
+   el('reset').click();msg('支撑位置已离开画面，请重新放置')
+ }
+ pet.change(book.index);sync();album.badge()
+ if(book.temporary)msg('当前仅临时保存，请导出备份')
+ else if(pet.bond>=60)msg(book.spec.hello)
+}
+el('friends').onclick=()=>{meals.clear();releasePointer();album.open()}
 function headMode(on:boolean){
   tracker.heads=on;tracker.resetHead()
   el('hat').setAttribute('aria-pressed',String(on))
@@ -114,7 +150,7 @@ function inspect(on:boolean){
   el('spin').innerHTML='<svg viewBox="0 0 24 24"><path d="M7 10 3 13 7 16M3 13C6 20 23 18 22 12Q21 7 12 7L9 7M12 4 9 7 12 10"/></svg>'+(on?'完成':'转一转')
   el('front').hidden=!on&&Math.abs(gel.offset.yaw)+Math.abs(gel.offset.pitch)<.01
 }
-el('spin').onclick=()=>{if(trialCarry)toggleCarry();inspect(!spin)}
+el('spin').onclick=()=>{meals.clear();if(trialCarry)toggleCarry();inspect(!spin)}
 el('front').onclick=()=>{gel.resetView();inspect(false)}
 const clock=()=>performance.now()/1000
 const size=()=>Math.min(width*.42,height*.34,370)
@@ -144,7 +180,7 @@ function screenAnchor(pt:Pt):Anchor{
   return {x:clamp(pt.x*width,w*.54,width-w*.54),y:clamp(pt.y*height,w*.7+42,Math.max(w*.7+42,height-Math.min(150,height*.29))),w}
 }
 function modeUI(m:Mode){
-  clearPin();mode=m;mouse=null;pressing=false;clickedPalm=false;mitten.hide();pet.release()
+  meals.shutdown();clearPin();mode=m;mouse=null;pressing=false;clickedPalm=false;mitten.hide();pet.release()
   document.body.classList.toggle('cover',m==='home')
   const home=m==='home',demo=m==='demo'
   el('home').hidden=el('landingFoot').hidden=document.querySelector<HTMLElement>('.brand')!.hidden=!home
@@ -154,6 +190,9 @@ function modeUI(m:Mode){
   el('liveBar').hidden=home||demo||m==='starting'
   el('demoBar').hidden=!demo;el('detect').hidden=demo||home||m==='starting'
   el('aim').hidden=true;el('hint').textContent=''
+  el('mode').hidden=demo
+  el('friends').hidden=el('feedBtn').hidden=m==='starting'
+  if(demo||m==='live'){book.choose(book.index);swap()}
   el('mode').disabled=demo||m==='starting'
   joints.hidden=true
   el('orbit').hidden=!demo;el('palm').hidden=true
@@ -255,10 +294,11 @@ function toggleCarry(p?:Pt){
 }
 el('demo').onclick=demo
 el('start').onclick=el('toLive').onclick=()=>{if(mode==='demo')end();void start(cam.supported)}
-el('carry').onclick=()=>{mouse=null;toggleCarry()}
+el('carry').onclick=()=>{meals.clear();mouse=null;toggleCarry()}
 el('exit').onclick=end
 el('mode').onclick=()=>{
   if(mode!=='live')return
+  meals.clear()
   if(cam.supported){void start(cam.mode!=='world');return}
   fixed=!fixed;plane.reset();clearPin()
   el('mode').innerHTML=icon('screen')+(fixed?'画面固定':'桌面跟踪')+' ⇄'
@@ -273,7 +313,7 @@ el('hat').onclick=()=>{
 }
 el('hat').innerHTML=icon('hat')+'头顶互动'
 el('reset').innerHTML=icon('reset')+'重新放置'
-el('reset').onclick=()=>{el('orbit').hidden=true;clearPin();plane.reset();if(!fixed&&cam.mode==='screen')plane.begin();gel.resetView();inspect(false);placed=false;origin=null;pet.place(screenAnchor({x:.5,y:.58}),clock(),false);tracker.resetHead();cam.reset();toastAt=clock()}
+el('reset').onclick=()=>{meals.clear();el('orbit').hidden=true;clearPin();plane.reset();if(!fixed&&cam.mode==='screen')plane.begin();gel.resetView();inspect(false);placed=false;origin=null;pet.place(screenAnchor({x:.5,y:.58}),clock(),false);tracker.resetHead();cam.reset();toastAt=clock()}
 el('sound').onclick=()=>{
   voice.enabled=!voice.enabled;el('sound').innerHTML=icon(voice.enabled?'sound':'muted')
   el('sound').setAttribute('aria-pressed',String(voice.enabled))
@@ -284,8 +324,10 @@ el('close').onclick=()=>sheet.close()
 sheet.addEventListener('click',e=>{if(e.target===sheet&&!(e.target as HTMLElement).matches(':hover'))sheet.close()})
 el('shutter').onclick=()=>{if(mode==='live'&&cam.ready)shot=true}
 el('about').onclick=()=>modal('关于体验','<p>Digital Life · 掌心史莱姆 V'+version+'</p><p>从 SlimeFable 的凝露港，跳进你的生活。</p><p>手部和人脸位置在本机检测。不识别身份，不上传或自动保存画面。按快门才会生成合影，请先征得入镜者同意。</p><p>Three.js · OpenCV · MediaPipe · 8th Wall<br>© 2026 Niantic Spatial, Inc. 空间引擎依原许可使用，含免责声明。</p><a href="./XR-LICENSE.txt" target="_blank" rel="noopener">查看 8th Wall 许可</a>')
-el('help').onclick=()=>modal('怎么玩？','<p><b>01　召唤</b><br>手机缓慢扫过桌面。电脑对准书本、桌布等有纹理的区域，点击想放的位置。绿圈是建议落点。可以绕着我移动镜头。转开再转回，我会留在原处。点另一处有纹理的地面，我就蹦过去。</p><p><b>02　摸摸头</b><br>伸出食指，在头顶横着摸，往下按就能压扁，松手会回弹。在头上也能摸。试玩时移动鼠标轻抚，按住向下拖动，移到裙边下方点击可托起，再点放下。</p><p><b>03　托起来</b><br>掌心朝镜头摊开，等绿圈走满。手背朝镜头只会抚摸。托住后，另一只手也能摸它。无需先放置。点左上角的识别状态可查看手部辅助线。上下晃动也能托住，握拳停稳约半秒，或移出镜头两秒多就能放下。</p><p><b>04　一起拍照</b><br>点地放置会暂停自动上头。需要时点「头顶互动」重新开启，头顶留点空位。等它蹦上去，按快门拍照。请先征得入镜者同意。</p><p><b>05　换个角度</b><br>放好后围着落点移动镜头。也可点「转一转」上下左右拖动，点「回正」复位。试玩时直接拖动空白处也可以。</p>')
+el('help').onclick=()=>modal('怎么玩？','<p><b>万物皆可吞</b><br>点左上角头像选伙伴，点「投喂」拖出点心，或从相册圈出食物。也可长按桌上的书、花瓶、杯子或镜头里的东西，拖到嘴边，等张嘴再松手。只会吃掉影像副本。位置不准可以重圈。</p><p><b>01　召唤</b><br>手机缓慢扫过桌面。电脑对准书本、桌布等有纹理的区域，点击想放的位置。绿圈是建议落点。可以绕着我移动镜头。转开再转回，我会留在原处。点另一处有纹理的地面，我就蹦过去。</p><p><b>02　摸摸头</b><br>伸出食指，在头顶横着摸，往下按就能压扁，松手会回弹。在头上也能摸。试玩时移动鼠标轻抚，按住向下拖动，移到裙边下方点击可托起，再点放下。</p><p><b>03　托起来</b><br>掌心朝镜头摊开，等绿圈走满。手背朝镜头只会抚摸。托住后，另一只手也能摸它。无需先放置。点左上角的识别状态可查看手部辅助线。上下晃动也能托住，握拳停稳约半秒，或移出镜头两秒多就能放下。</p><p><b>04　一起拍照</b><br>点地放置会暂停自动上头。需要时点「头顶互动」重新开启，头顶留点空位。等它蹦上去，按快门拍照。请先征得入镜者同意。</p><p><b>05　换个角度</b><br>放好后围着落点移动镜头。也可点「转一转」上下左右拖动，点「回正」复位。试玩时直接拖动空白处也可以。</p>')
 const stage=el('stage')
+stage.oncontextmenu=e=>{if(mode==='live'||mode==='demo')e.preventDefault()}
+sheet.addEventListener('close',()=>{if(!sheet.open)el('contents').replaceChildren()})
 function rememberMouse(e:PointerEvent){
   mouse=mode==='demo'&&e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null
 }
@@ -294,6 +336,8 @@ function movePalm(p:Pt){
 }
 stage.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return
+  if(meals.busy){meals.clear();return}
+  if(tricks.pop({x:e.clientX,y:e.clientY})){voice.play('snap');return}
   rememberMouse(e)
   down={x:e.clientX,y:e.clientY};dragging=true;stage.setPointerCapture(e.pointerId)
   if(mode==='demo'&&!spin&&(trialCarry||beneath(down,pet.screen))){
@@ -307,10 +351,13 @@ stage.onpointerdown=e=>{
     if((width/height>.8&&e.clientX>width*.54&&e.clientY>height*.28)||(width/height<=.8&&e.clientY>height*.58))demo()
   }else if((mode==='demo'||mode==='live'&&(placed||pet.destination!=='home')&&!el('orbit').hidden)&&onBody(down,pet.screen)){
     pressing=true;void voice.unlock();pet.touch(down,clock())
-  }else if(mode==='demo')rotating=down
+  }else if(mode==='demo'||mode==='live'){
+    meals.arm(e,mode==='live',()=>{releasePointer();mouse=null})
+    if(mode==='demo')rotating=down
+  }
 }
 stage.onpointermove=e=>{
-  if(!e.isPrimary)return
+  if(!e.isPrimary||meals.busy||meals.armed)return
   rememberMouse(e)
   const pt={x:e.clientX,y:e.clientY}
   if(pressing){pet.touch(pt,clock());return}
@@ -341,11 +388,11 @@ stage.onpointerup=e=>{
 }
 stage.onpointercancel=()=>{releasePointer();mouse=null;pet.pointer=undefined}
 stage.onpointerleave=()=>{if(!dragging){mouse=null;pet.pointer=undefined}}
-window.addEventListener('blur',()=>{mouse=null;releasePointer()})
-window.addEventListener('resize',resize)
+window.addEventListener('blur',()=>{meals.clear();mouse=null;releasePointer()})
+window.addEventListener('resize',()=>{if(!document.querySelector('.lasso'))meals.clear();resize()})
 window.addEventListener('pagehide',end)
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){releasePointer();pet.release();if(pet.destination!=='hand')pet.hand.reset();tracker.clear()}
+  if(document.hidden){meals.clear();releasePointer();pet.release();if(pet.destination!=='hand')pet.hand.reset();tracker.clear()}
   else{cam.lastFrame=performance.now();last=performance.now();void cam.video?.play().catch(()=>{})}
 })
 const set=(key:string,s:string)=>{const n=el(key);if(n.textContent!==s)n.textContent=s}
@@ -358,7 +405,7 @@ function tick(now:number){
   const live=mode==='live'
   let head=null
   if(mode==='starting'){gel.clear();ctx.clearRect(0,0,width,height);return}
-  if(live){
+  {
     frames++
     if(now-fpsAt>1000){
       fps=Math.round(frames*1000/(now-fpsAt));fpsAt=now;frames=0
@@ -366,9 +413,12 @@ function tick(now:number){
       if(lowCount===3){quality=.79;gel.resize(width,height,ratio*quality)}
       if(lowCount>=5)rate=15
     }
+  }
+  if(live){
+    const tracking=!sheet.open||!!document.getElementById('family')
     if(!cam.hasFrames(now)){fail(Error('画面已暂停，请重新开启摄像头'));return}
     const world=cam.mode==='world',video=cam.video
-    if(!inferenceError&&!sheet.open&&video){
+    if(!inferenceError&&tracking&&video){
       try{
         const hands=tracker.read(video,cam.mirror,now,rate,width,height,!world&&(pet.destination!=='home'||!!tracker.perched||pet.hand.progress>0))
         if(hands){
@@ -392,7 +442,7 @@ function tick(now:number){
     const carrying=pet.destination==='hand'
     const onHead=pet.destination==='head'
     const estimating=world&&placed&&cam.hit==='estimated'
-    if(video&&!fixed&&!sheet.open&&(!world||!placed||estimating)){
+    if(video&&!fixed&&tracking&&(!world||!placed||estimating)){
       plane.update(video,cam.mirror,now,width,height,tracker.hands,!placed&&!onHead&&!carrying,
         estimating?()=>cam.depthProbe(width,height):undefined)
     }
@@ -431,7 +481,7 @@ function tick(now:number){
     // screen-mode canvas on top of a phone's XR compositor.
     const follow=carrying||onHead
     const trackedFrame=follow?tracker.frame.image:plane.frame
-    cam.present(!world&&show&&!sheet.open&&trackedFrame?.width&&
+    cam.present(!world&&show&&tracking&&trackedFrame?.width&&
       (!follow||now-tracker.last<200)?trackedFrame:undefined)
     const marker=plane.marker(width,height)
     const aim=el('aim')
@@ -475,10 +525,15 @@ function tick(now:number){
     }
     set('hint',prompt())
   }else if(mode==='demo')set('hint',spin?'左右旋转 · 上下调整俯仰':trialCarry?'带我去兜风吧～ 再点一下放下':pet.pressing?'松手，看我弹起来！':pressing?'往下按，再松开试试':mouse&&beneath(mouse,pet.screen)?'点一下，托我起来！':t-pet.pat<1?'嘿嘿，再摸一下～':'横着摸摸头，按住往下压')
+  meals.low=quality<1
+  meals.update(t,book.pet.favorite)
+  if(meals.hint)set('hint',meals.hint)
+  else if(gel.index===2&&t-pet.skillAt<4)set('hint','戳一下泡泡，啵！')
   if(show){
+    if((meals.busy||pet.pressing||shot)&&pet.skillAt>0){pet.skillAt=-10;tricks.start()}
     pet.update(t,dt,live?head:null,live,false)
     if(mode==='demo'){
-      if(spin||rotating)mitten.hide()
+      if(spin||rotating||meals.busy)mitten.hide()
       else {
         const pressure=pressing&&pet.pressing?pet.contact.depth:0
         const tip=mouse&&pressure?gel.fingertip(pet.screen,mouse.x):mouse
@@ -486,13 +541,15 @@ function tick(now:number){
       }
     }
     effects(ctx,width,height,t,pet.screen,t-pet.pat,pet.destination==='head')
+    tricks.draw(ctx,pet,t,meals.low)
+    meals.draw(ctx,t)
     if(shot&&live&&cam.video){
       shot=false;voice.play('snap');snapshot(cam.displayed??cam.video,cam.mirror,canvas,fx)
     }
   }else{gel.clear();ctx.clearRect(0,0,width,height);shot=false}
 }
 if(new URLSearchParams(location.search).has('stats')){
-  Object.defineProperty(window,'slimeStats',{get:()=>({version,mode,placed,pinned,visible:lastVisible,travel:pet.hops,angles:gel.angles,desk:plane.desk,plane:plane.state,points:plane.count,hit:cam.hit,fixed,progress:pet.hand.progress,session:cam.mode,ready:cam.ready,fps,rate,frames:tracker.frames,seen:tracker.seen,ms:tracker.lastCost,head:tracker.perched,anchor:{...pet.anchor},hat:!!tracker.perched,where:pet.destination,reactions:{...pet.reactions},touch:pet.contact.depth,fluid:{lean:pet.motion.lean,height:gel.fluid.height,radius:gel.fluid.radius,dent:gel.fluid.dent},hands:tracker.hands,hand:pet.hand.smooth,mood:gel.face.mood,screen:{...pet.screen},model:!!tracker.model,detector:!!tracker.detector})})
+  Object.defineProperty(window,'slimeStats',{get:()=>({version,mode,element:book.pet.id,bond:pet.bond,meal:meals.state,source:meals.source,mouth:gel.mouth,resources:gel.resources,placed,pinned,visible:lastVisible,travel:pet.hops,angles:gel.angles,desk:plane.desk,plane:plane.state,points:plane.count,hit:cam.hit,fixed,progress:pet.hand.progress,session:cam.mode,ready:cam.ready,fps,rate,frames:tracker.frames,seen:tracker.seen,ms:tracker.lastCost,head:tracker.perched,anchor:{...pet.anchor},hat:!!tracker.perched,where:pet.destination,reactions:{...pet.reactions},touch:pet.contact.depth,fluid:{lean:pet.motion.lean,height:gel.fluid.height,radius:gel.fluid.radius,dent:gel.fluid.dent},hands:tracker.hands,hand:pet.hand.smooth,mood:gel.face.mood,screen:{...pet.screen},model:!!tracker.model,detector:!!tracker.detector})})
 }
 resize()
 if(new URLSearchParams(location.search).has('demo'))demo()

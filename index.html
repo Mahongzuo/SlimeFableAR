@@ -9,7 +9,7 @@
 <picture id="poster"><source media="(max-aspect-ratio: 4/5)" srcset="./tall.webp"><img src="./wide.webp" alt=""></picture>
 <div id="breeze" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="stage">
-  <picture id="desk" hidden><source media="(max-aspect-ratio: 4/5)" srcset="./desk-tall.webp"><img src="./table.webp" alt=""></picture><div id="feed"></div><canvas id="body"></canvas><canvas id="fx"></canvas>
+  <picture id="desk" hidden><source media="(max-aspect-ratio: 4/3)" srcset="./desk-tall.webp"><img src="./table.webp" alt=""></picture><div id="feed"></div><canvas id="body"></canvas><canvas id="fx"></canvas>
 </div>
 <header>
   <div class="brand"><img src="./mark.svg" alt="">SlimeFable</div>
@@ -31,10 +31,16 @@
 </main>
 <div id="landingFoot"><button id="about">关于</button></div>
 <div id="live" hidden>
-  <div class="status"><button id="mode"></button><button id="detect" aria-label="显示手部关键点" title="切换识别辅助线" aria-pressed="false"></button></div>
+  <div class="status"><button id="friends" aria-label="伙伴手册"></button><button id="mode"></button><button id="detect" aria-label="显示手部关键点" title="切换识别辅助线" aria-pressed="false"></button></div>
   <div id="aim" hidden></div>
   <canvas id="joints" hidden></canvas>
   <div id="palm" hidden aria-hidden="true"></div>
+  <button id="feedBtn" aria-label="投喂"><span>投喂</span></button>
+  <div id="tray" hidden></div>
+  <button id="morsel" hidden aria-label="拖动食物"></button>
+  <div id="correction" hidden><span id="flavor"></span><button id="redraw">重圈</button><button id="discard">取消</button></div>
+  <input type="file" id="imageFile" accept="image/*" hidden>
+  <input type="file" id="backupFile" accept=".json,.png" hidden>
   <div id="orbit" hidden><button id="spin" aria-label="旋转视角" aria-pressed="false" title="拖动查看各个角度">转一转</button><button id="front" hidden>回正</button></div>
   <div id="dock">
     <div id="hint" role="status" aria-live="polite"></div>

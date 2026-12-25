@@ -1,76 +1,103 @@
-// Project the supplied wind-slime painting onto the rest surface. Brushwork
-// stays in material coordinates through squash, shear and airborne motion.
-vec3 pigment(vec2 p){return textureLod(art,vec2(p.x/852.,1.-p.y/1846.),clamp(log2(max(.8,length(fwidth(pos.xy)*vec2(185.,104.)))),0.,2.)).rgb;}
-float ellipse(vec2 p,vec2 r){return length(p/r);}
+uniform float element, hunger, bond, sparkle;
+uniform vec2 lips;
+uniform vec3 inkColor;
+float spot(vec2 p,vec2 r){return 1.-smoothstep(.92,1.06,length(p/r));}
+vec3 expression(vec3 c, vec2 p){
+ vec3 dark=vec3(.176,.112,.095);
+ vec3 milk=vec3(1.,.982,.829);
+ vec2 eye=p-vec2(0.,.285);
+ float side=sign(eye.x);
+ eye.x=abs(eye.x)-.203;
+ eye.x-=eye.y*.095*side;
+ float shut=max(max(uBlink,1.-smoothstep(.17,.64,uFacePose.y)),step(.0,side)*uFaceExtra.z);
+ float wide=.052*uFacePose.x;
+ eye.y-=.04*shut*(1.-pow(min(abs(eye.x)/wide,1.),2.))*sign(uFacePose.z);
+ vec2 r=vec2(wide,mix(.132*uFacePose.y,.016,shut));
+ if(element>2.5)c=mix(c,milk,.79*spot(eye,r+.010));
+ c=mix(c,dark,spot(eye,r));
+ c=mix(c,vec3(.385,.262,.145),.9*spot(eye+vec2(0.,.025),r*.78)*smoothstep(.0,.095,-eye.y));
+ vec2 glint=eye-vec2(-.014*side,.063);
+ c=mix(c,milk,(1.-shut)*spot(glint,vec2(.017,.032)));
+ c=mix(c,milk,(1.-shut)*sparkle*spot(eye+vec2(-.016*side,.053),vec2(.012,.022)));
+ vec2 cheek=vec2(abs(p.x)-.35,p.y-.067);
+ float pink=uFaceExtra.x*.34+.18;
+ c=mix(c,vec3(1.,.53,.43),pink*exp(-dot(cheek*9.,cheek*9.)));
+ for(int i=-1;i<=1;i++){
+  vec2 mark=cheek-vec2(float(i)*.048,0.);
+  mark.x-=.46*mark.y;
+  c=mix(c,vec3(1.,.435,.335),.99*spot(mark,vec2(.010,.061)));
+ }
+ if(uFaceExtra.y>.35&&hunger<.35){
+  float pout=spot(p-vec2(0.,.037-.045*pow(min(1.,abs(p.x)*14.),2.)),vec2(.065,.018));
+  return mix(c,dark,pout);
+ }
+ vec2 m=p/vec2(.092+uFaceMouth.x*.09+.066*hunger,.118+.022*uFaceMouth.y+.129*hunger);
+ if(uFacePose.z<-.10&&hunger<.1)m*=2.3;
+ float d=mix(max(length(vec2(m.x,m.y*.78)),m.y+.12*(1.-m.x*m.x)+.36)-.99,
+             length(m)-1.,hunger);
+ c=mix(c,dark,1.-smoothstep(-.024,.052,d));
+ vec3 inner=mix(vec3(.57,.175,.10),vec3(1.,.535,.33),smoothstep(-.04,.03,.67-length((m+vec2(-.16,.86))*vec2(.63,.84))));
+ return mix(c,inner,1.-smoothstep(-.132,-.061,d));
+}
 vec3 paint(vec3 N,vec2 p){
- vec2 q=vec2(460.+320.*pos.x,1446.-200.*pos.y*.99639+27.17*pos.z);
- float front=clamp(N.z,0.,1.);
- float rim=1.-smoothstep(.0,.33,front);
- // Sample inward along the extreme rim, clear of the sky, grass and ink.
- float skirt=smoothstep(1485.,1580.,q.y);
- float safe=1.-smoothstep(.02,.38,pos.z);
- q.x-=(q.x-460.)*(safe*.049+skirt*.125);
- q.y+=safe*clamp((1400.-q.y)*.055,0.,9.);
- vec2 v=q;
- float faceArea=1.-smoothstep(.78,1.,length((q-vec2(385.,1364.))/vec2(202.,114.)));
- v-=gaze*vec2(134.,92.)*faceArea*smoothstep(.12,.42,pos.z);
- vec2 lip=v-vec2(374.,1393.);
- float talk=1.-smoothstep(32.,58.,length(lip));
- v-=lip*vec2(clamp((uFaceMouth.x-.115)*2.6,-.08,.14),uFaceMouth.y*.135)*talk;
- vec3 c=pigment(v);
- // The cut-off hem in the meadow is reconstructed with a clean second painting.
- vec2 coatUV=vec2(.5+pos.x*.436,.5+.475*pos.y-.030*pos.z);
- coatUV.x=mix(coatUV.x,.5,.018*rim);
- vec3 coat=texture2D(baseCoat,coatUV).rgb;
- float stop=1499.-39.*smoothstep(480.,668.,q.x)+10.*sin(q.x*.029);
- float hem=smoothstep(stop-29.,stop+35.,q.y);
- c=mix(c,coat,hem);
- c=mix(c,vec3(.94,1.,.68),rim*.24*(1.-skirt));
- float angle=atan(pos.z,pos.x);
- float wave=sin(13.*angle+.22*sin(32.*angle)-4.*pos.y);
- float cord=smoothstep(-.81,-.67,pos.y)*(1.-smoothstep(-.65,-.32,pos.y));
- float shine=pow(max(wave,0.),4.);
- c+=cord*(shine*vec3(.15,.116,.024)-.12*max(0.,-wave));
- float crease=1.-smoothstep(-.813,-.723,pos.y);
- c*=1.-crease*.24;
- c=mix(c,vec3(.97,.97,.69),.25*shine*cord);
- // Replace the two eye patches only during a blink or expressive arc.
- float closed=max(uBlink,1.-smoothstep(.17,.64,uFacePose.y));
- if(closed>.001){
-  for(int i=0;i<2;i++){
-   vec2 eye=i==0?vec2(327.,1332.):vec2(454.,1337.);
-   vec2 ep=v-eye;
-   ep.x+=ep.y*(i==0?.53:.14);
-   float field=1.-smoothstep(.79,1.,ellipse(ep,vec2(25.,36.)));
-   vec3 bg=mix(pigment(v-vec2(20.+ep.x,0.)),pigment(v+vec2(20.-ep.x,0.)),smoothstep(-20.,20.,ep.x));
-   float d=clamp(ep.x/21.,-1.,1.);
-   float height=1.-closed;
-   vec2 shape=vec2(ep.x,ep.y+(1.-d*d)*(uFacePose.z<0.?-9.:10.)*closed);
-   float arch=ellipse(shape,vec2(18.,3.9+height*23.));
-   float ink=1.-smoothstep(.78,1.18,arch);
-   vec2 lid=v;
-   lid.y=eye.y+ep.y/max(.05,height);
-   lid.x-=(lid.y-v.y)*(i==0?.53:.14);
-   vec3 iris=abs(lid.y-eye.y)<28.?pigment(lid):bg;
-   vec3 wink=mix(bg,vec3(.18,.129,.078),ink);
-   c=mix(c,mix(iris,wink,smoothstep(.60,.91,closed)),field);
-  }
+ float z=pos.z, ang=atan(z,pos.x+.00001);
+ float height=pos.y;
+ float rim=1.-smoothstep(.0,.42,max(0.,N.z));
+ float hem=1.-smoothstep(-.81,-.14,height);
+ float back=1.-smoothstep(-.82,.0,z);
+ vec2 uv=vec2(.5+.432*p.x+.074*z*back,.50+.505*(height-.10)-.05*z);
+ // Blend in a second projection around the flanks to avoid stretched edge texels.
+ float flank=smoothstep(.53,.95,abs(p.x))*smoothstep(.55,.92,length(pos.xz));
+ vec2 sideUV=vec2(.5+.43*z*sign(p.x),uv.y);
+ float pulse=.5+.5*sin(t*3.8);
+ if(element<.5)uv.y+=.018*sin(p.x*6.-t*2.+z*3.)*hem;
+ else if(element<1.5)uv.x+=.016*sin(t*5.+height*7.+p.x*9.);
+ else if(element<2.5)uv.y+=.014*sin(p.x*14.+t*2.+z*4.);
+ else if(element<3.5)uv.x+=.004*sin(height*41.+t*8.)*pow(pulse,8.);
+ else if(element>4.5)uv+=.015*vec2(cos(t),sin(t));
+ vec2 tile=vec2(mod(element,3.),1.-floor(element/3.));
+ vec3 c=textureLod(baseCoat,(tile+clamp(uv,.016,.984))/vec2(3.,2.),clamp(log2(max(1.,length(fwidth(uv))*280.)),0.,3.)).rgb;
+ if(flank>0.){
+  vec2 seam=clamp(sideUV,.016,.984);
+  c=mix(c,textureLod(baseCoat,(tile+seam)/vec2(3.,2.),1.).rgb,.8*flank);
  }
- if(uFacePose.z<-.10){
-  vec2 mp=v-vec2(374.,1393.);
-  float field=1.-smoothstep(.8,1.,ellipse(mp,vec2(53.)));
-  float d=ellipse(mp,vec2(11.,8.));
-  c=mix(c,mix(coat,vec3(.27,.139,.06),1.-smoothstep(.88,1.,d)),field*smoothstep(.1,.42,-uFacePose.z));
+ vec3 light=vec3(1.,.986,.787);
+ if(element<.5){
+  c=mix(c,vec3(.73,.98,.57),.18);
+  c+=vec3(.12,.088,.0)*pow(max(0.,sin(12.*height+sin(6.*ang)-t*2.)),6.)*hem;
+ }else if(element<1.5){
+  c+=vec3(.4,.31,.07)*exp(-6.*dot(p+vec2(.0,.39),p+vec2(.0,.39)))*(.48+.52*pulse);
+ }else if(element<2.5){
+  c+=vec3(.19,.23,.23)*pow(max(0.,sin(26.*height+sin(6.*ang+t*2.)+t*2.)),8.)*(.16+hem+back);
+ }else if(element<3.5){
+  c+=vec3(.41,.32,.13)*smoothstep(.53,.86,c.r)*pow(pulse,6.);
+ }else if(element<4.5){
+  c*=.98+.075*floor((N.y-N.x)*3.)/3.;
+ }else{
+  c+=.50*smoothstep(.49,.97,c.r)*sin(t*3.+p.x*18.+p.y*12.);
  }
- // Blend to a separate face-free coat around the sides and the back.
- // Use the rest coordinates so brush marks do not swim when the camera orbits.
- vec2 backUV=vec2(.5+.395*pos.x+.04*pos.z,.50+.444*pos.y+.014*pos.z);
- vec3 back=texture2D(baseCoat,backUV).rgb;
- float wrap=1.-smoothstep(.012,.225,pos.z);
- vec3 unseen=back*(.935+.05*N.y-.038*N.x);
- unseen*=1.-crease*.23;
- unseen+=cord*shine*vec3(.108,.093,.022);
- c=mix(c,unseen,wrap);
- c=mix(c,vec3(.94,1.,.70),.14*rim);
+ c*=.951+.075*N.y-.066*N.x;
+ c=mix(c,light,rim*(.32+.18*max(0.,-N.x)));
+ float wave=sin(13.*ang+.22*sin(32.*ang)-4.*height);
+ float cord=smoothstep(-.81,-.67,height)*(1.-smoothstep(-.65,-.32,height));
+ c+=cord*(pow(max(wave,0.),4.)*vec3(.19,.146,.064)-.12*max(0.,-wave));
+ c=mix(c,inkColor,.48*(1.-smoothstep(-.814,-.735,height)));
+ // Highlights travel with the light. Markings and the face stay on the rest mesh.
+ if(height>.26){
+ c=mix(c,light,.66*oval(N.xy-vec2(-.48,.775),vec2(.157,.046),.74,.68)*smoothstep(.3,.45,N.z));
+ c=mix(c,light,.73*spot(N.xy-vec2(-.282,.844),vec2(.039,.028))*step(.4,N.z));
+ c=mix(c,light,.45*oval(N.xy-vec2(.62,.647),vec2(.117,.041),-.86,.56)*step(.3,N.z));
+ }
+ if(bond>.5){
+  vec2 star=vec2(fract(ang*1.90986+.5)-.5,height+.40+.085*cos(6.*ang+element));
+  float a=abs(star.x)*.62+abs(star.y);
+  if(element<.5)a=length(star*vec2(.55,1.))+.038*sin(star.x*12.);
+  else if(element<1.5)a=length(star*vec2(.75,.75))+.027*sin(star.x*20.-star.y*9.);
+  else if(element<2.5)a=abs(length(star*vec2(.53,.98))-.074)*3.6;
+  else if(element<3.5)a=abs(star.x*.69-star.y*.43+step(0.,star.y)*.049)+.61*abs(star.y);
+  else if(element>4.5)a=sqrt(abs(star.x)*.6)*sqrt(abs(star.y))+.29*a;
+  c=mix(c,light,(1.-smoothstep(.088,.102,a))*(.7+.3*pulse));
+ }
+ if(z>.05)c=mix(c,expression(c,p-lips),smoothstep(.05,.30,z));
  return c;
 }

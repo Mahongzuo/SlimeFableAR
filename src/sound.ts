@@ -1,4 +1,4 @@
-export type Cue='spawn'|'stroke'|'lift'|'land'|'head'|'snap'
+export type Cue='spawn'|'stroke'|'lift'|'land'|'head'|'snap'|'crunch'|'gulp'
 export class Voice{
   enabled=true
   private audio?:AudioContext
@@ -15,6 +15,8 @@ export class Voice{
     if(cue==='stroke'&&now-this.last<1.3)return
     if(cue==='stroke')this.last=now
     const notes:Record<Cue,number[][]>={
+      crunch:[[0,890,115,.047],[.058,1150,132,.044],[.17,610,183,.076]],
+      gulp:[[0,640,112,.14],[.12,230,543,.12]],
       spawn:[[0,780,330,.18],[.14,530,950,.15]],
       stroke:[[0,360,560,.22],[.13,440,390,.23],[.27,370,640,.24]],
       lift:[[0,260,1030,.19]], land:[[0,560,210,.14],[.105,320,430,.08]],

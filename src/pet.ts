@@ -1,3 +1,4 @@
+import type {Kind} from './companions'
 import {Gel} from './gel'
 import {between,dist,mix,clamp,type Pt,type Anchor} from './types'
 import {CarryMotion} from './carry-motion'
@@ -20,7 +21,8 @@ export class Pet{
   private lastHead?:Anchor
   private headAt=-Infinity
   get pressing(){return this.contact.depth>.35}
-  release(){this.manual=false;this.contact.reset()}
+  private countedTouch=false
+  release(){this.manual=false;this.countedTouch=false;this.contact.reset()}
   touch(p:Pt,t:number){
     if(this.flying)return
     this.manual=true
@@ -35,6 +37,28 @@ export class Pet{
   pointer?:Pt
   reactions={stroke:0,lift:0,down:0,head:0}
   holdDemo=false
+  food?:Pt
+  mealAt=-10
+  private kind:Kind='unknown'
+  skillAt=-10
+  growth=0
+  bond=0
+  tendency?:'stroke'|'lift'|'eat'
+  onAction?:(a:'stroke'|'lift')=>void
+  private touched=-10
+  swallow(t:number,kind:Kind){
+    this.mealAt=t;this.kind=kind;this.voice.play(kind==='fruit'?'crunch':'gulp')
+    this.gel.face.pulse('Spit',.28,110)
+    this.gel.fluid.kick(4)
+  }
+  change(index:number){
+    this.gel.select(index);this.gel.face.reset();this.gel.fluid.reset();this.motion.reset()
+    this.release();this.hops=0;this.wasFlying=false;this.pointer=undefined;this.support=undefined
+    this.skillAt=this.touched=this.mealAt=this.pat=this.land=this.jumpStart=-100
+    this.roll=this.squash=this.gx=this.gy=0
+    this.lastX=this.screen.x
+    if(this.destination==='home')this.hand.reset()
+  }
   constructor(public gel:Gel,private voice:Voice){}
   get flying(){return this.wasFlying}
   hops=0
@@ -63,15 +87,17 @@ export class Pet{
   stroke(t:number){
     if(this.flying)return
     if(t-this.pat>.18)this.reactions.stroke++
-    this.pat=t;this.gel.face.pulse('Bliss',.55,75);this.voice.play('stroke')
+    if(this.manual?!this.countedTouch:t-this.touched>.86)this.onAction?.('stroke')
+    if(this.manual)this.countedTouch=true
+    this.touched=t;this.pat=t;this.gel.face.pulse('Bliss',.55,75);this.voice.play('stroke')
   }
   go(where:Place,t:number){
     if(where===this.destination)return
     this.hops=0
-    this.release();this.motion.reset();this.from={...this.screen};this.jumpStart=t;this.duration=where==='head'?.53:.43
+    this.release();this.motion.reset();this.from={...this.screen,w:this.screen.w/(1+this.growth*.005)};this.jumpStart=t;this.duration=where==='head'?.53:.43
     this.destination=where;this.wasFlying=true;this.lastHeadHop=-9
     this.voice.play('lift');this.gel.face.pulse('Focus',.08,90)
-    if(where==='hand')this.reactions.lift++
+    if(where==='hand'){this.reactions.lift++;this.onAction?.('lift')}
     if(where==='head')this.reactions.head++
     if(where==='home'){this.nextHead=t+2.1;this.reactions.down++}
   }
@@ -79,10 +105,11 @@ export class Pet{
     if(!this.anchor.w)return
     const carrying=this.destination==='hand'
     const h=selectHand(hands,this.hand.smooth,carrying)
-    if(!this.manual&&!this.flying&&visible){
+    if(!this.manual&&!this.flying&&visible&&!this.gel.watching){
       const free=hands.filter(other=>carrying?other!==h&&!!h:!invites(other))
       if(this.contact.fingers(free,this.screen,t))this.stroke(t)
     }
+    if(this.gel.watching&&!this.manual)this.contact.reset()
     // Ignore a sudden knuckle collapse directly under the other finger.
     // Two visible hands alone should not freeze depth or translation.
     let support=h
@@ -108,12 +135,12 @@ export class Pet{
     const hand=this.hand.smooth,face=this.gel.face
     if(head){this.lastHead=head;this.headAt=t}
     else if(this.destination==='head'&&t-this.headAt<1.05&&(this.contact.depth||t-this.pat<.55))head=this.lastHead??null
-    const pointing=this.contact.tip||this.pointer||hand?.tip
+    const pointing=this.food||this.contact.tip||this.pointer||hand?.tip
     if(this.contact.depth)this.blockedUntil=t+.8
     if(hand&&(this.hand.progress>0||hand.size>this.anchor.w*.165&&dist(hand.palm,this.anchor)<this.anchor.w*.85))this.blockedUntil=t+.8
     if(!this.flying){
       if(this.destination==='head'&&!head)this.go('home',t)
-      else if(this.destination==='home'&&head&&t>this.nextHead&&t>this.blockedUntil&&t-this.pat>1)this.go('head',t)
+      else if(this.destination==='home'&&!this.gel.watching&&head&&t>this.nextHead&&t>this.blockedUntil&&t-this.pat>1)this.go('head',t)
       // Only gesture samples can release a carrier. A stalled render,
       // resizing the window or opening a dialog is not a missing hand.
     }
@@ -152,7 +179,7 @@ export class Pet{
       }
       a={...dst}
     }
-    if(this.destination==='head'&&u===1&&!this.contact.depth&&t-this.pat>.5){
+    if(this.destination==='head'&&u===1&&!this.gel.watching&&!this.contact.depth&&t-this.pat>.5){
       const age=t-this.hopAt
       if(age>=0&&age<.8){
         const beat=(age%.4)/.4
@@ -163,6 +190,14 @@ export class Pet{
       if(age>=.8&&age<2)face.pulse('Happy',.35,65)
       if(age>4.8){this.hopAt=t+.15;face.pulse('Surprised',.14)}
     }
+    const skill=t-this.skillAt,i=this.gel.index
+    if(skill>=0&&skill<2.4){
+      if(i===4&&skill<.65)press+=skill<.29?-.16*Math.sin(skill*10.8):.41*Math.sin((skill-.29)*8.7)
+      if(i===1&&skill<.58)press+=.33*Math.sin(skill*10.83)
+      if(i===5)a.w*=1-.92*clamp(Math.min(skill,2.4-skill)*3,0,1)
+    }
+    const allowance=this.destination==='home'?1.15:Math.min(1.15,a.y/(a.w*.82),Math.min(innerWidth,innerHeight)*.91/a.w)
+    a.w*=Math.max(1,Math.min(1+this.growth*.005,allowance))
     this.screen={...a}
     const depth=this.contact.depth
     const held=this.destination==='hand'&&u===1
@@ -174,7 +209,22 @@ export class Pet{
     this.gel.fluid.update(dt,depth,this.contact.x)
     if(depth)face.pulse(this.pressing?'Squash':'Bliss',.25,85)
     const since=t-this.land
-    press+=(held?.13:.39)*Math.cos(since*27)*Math.exp(-Math.max(0,since)*8)
+    const age=t-this.mealAt
+    this.gel.bulge=age<1.5?Math.sin(Math.PI*clamp((age-.16)/1.34,0,1))**.65:0
+    if(age<1.5){
+      press+=.23*Math.sin(age*13)*Math.exp(-age*1.35)
+      if(age>.32)face.pulse(this.kind==='device'?'Surprised':this.kind==='book'?'Bliss':'Happy',.21,110)
+      if(this.kind==='device')a.x+=a.w*.022*Math.sin(t*64)
+    }
+    if(this.food){
+      face.pulse(this.gel.ready?'Surprised':'Focus',.13,92)
+      const eager=this.gel.favorite||this.tendency==='eat'
+      press-=eager?.11:i===4?.026:i===5?.035:.052
+      if(i===4||i===5)press+=.04*Math.sin(t*5)
+    }
+    if(held&&this.tendency==='lift')press-=.067
+    if(this.bond>=20&&pointing&&!depth&&!this.flying&&!this.food&&dist(pointing,a)<a.w*1.18)press-=.054
+    press+=(held?.13:i===4?.54:.39)*Math.cos(since*27)*Math.exp(-Math.max(0,since)*8)
     if(t-this.pat<.42)press+=.215*Math.sin((t-this.pat)/.42*Math.PI+.25)
     const look=pointing??(landing?{x:a.x+Math.sin(t*.75)*a.w*.32,y:a.y-a.w*.36}:null)
     const attentive=!!look||this.destination!=='home'||t-this.pat<1
@@ -188,6 +238,8 @@ export class Pet{
     this.squash=mix(this.squash,clamp(press,-.2,.38),q)
     face.update(dt,[0,0,0],!this.flying||u<.16,attentive,false)
     const tilt=held?clamp(this.roll*.44+this.motion.lean,-.41,.41):this.roll
-    this.gel.draw(a,t,this.squash,tilt,air,this.gx,this.gy,live)
+    const nuzzle=(this.tendency==='stroke'||i===2)&&t-this.pat<.86?.105*Math.sin(9*(t-this.pat)):0
+    const lean=pointing&&(this.bond>=20||this.food)?-dx*(this.gel.favorite?.21:.118):0
+    this.gel.draw(a,t,this.squash,tilt+lean+nuzzle,air,this.gx,this.gy,live)
   }
 }

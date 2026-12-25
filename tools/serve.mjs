@@ -4,7 +4,7 @@ import {readFileSync,createReadStream,statSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve,extname} from 'node:path'
 import {networkInterfaces} from 'node:os'
-const root=fileURLToPath(new URL('../dist/',import.meta.url))
+const root=fileURLToPath(new URL(process.env.SLIME_DIST==='preview'?'../work/dist04/':'../dist/',import.meta.url))
 const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',wasm:'application/wasm',svg:'image/svg+xml',txt:'text/plain; charset=utf-8',json:'application/json'}
 function serve(req,res){
  try{

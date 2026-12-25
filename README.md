@@ -1,6 +1,8 @@
 # 掌心史莱姆 · SlimeFableAR
 
-把《SlimeFable》里的风史莱姆带到现实里。摊开手掌，等绿圈走满，它就会从桌上蹦到你手里。轻轻颠一下，看看是叶子先停下来，还是肚子先停下来。
+把《SlimeFable》里的六只史莱姆带到现实里。伸手接住一只，拿苹果在它眼前晃两下，看看它什么时候张嘴。你也可以试试喂它一本书。
+
+> V0.4「万物皆可吞」预览分支。下方 Pages 链接指向已发布的稳定版。体验本分支请在本机运行。
 
 **[🌱 在线体验](https://mahongzuo.github.io/SlimeFableAR/)** · [直接摸摸它](https://mahongzuo.github.io/SlimeFableAR/?demo) · **[下载源码 ZIP](https://github.com/Mahongzuo/SlimeFableAR/archive/refs/heads/main.zip)** · [玩法和测试](docs/GUIDE.md) · [角色与贴图](docs/ART.md) · [MIT 许可](LICENSE)
 
@@ -12,13 +14,23 @@
 
 [打开网页版](https://mahongzuo.github.io/SlimeFableAR/)，点「先摸摸它」就能玩，无需安装。想让它跳到手上，点「打开相机」并允许访问。首次开启相机需要加载识别模型，建议用手机系统浏览器打开。
 
+## 万物皆可吞
+
+- 点左上角头像，在风、火、水、雷、物、暗之间切换。每只都能取名。每天第一次抚摸、托举和前三次投喂会增加亲密度，离开多久都不扣分。
+- 点右上角「投喂」，拖出点心，或从相册圈出一块。长按窗边的书、花瓶、杯子也能取出副本。
+- 开启相机，先召唤伙伴，再在它身体外按住物品约半秒。模型只认识部分物品，没认出来也可以吃。松手保留预览，点「重圈」可以修正轮廓。
+- 手指带着副本靠近，等它张嘴再松手。拖走只会逗它。相机与相册影像只在本机处理，成长记录只存类别和互动数据。
+- 从「伙伴手册」导出分享卡、可导入原图或全量备份。迁移前请读[存档说明](docs/GUIDE.md#备份和迁移)。
+
+![六只伙伴的正面、侧面、背面、按压、托举与吞食](docs/companions.jpg)
+
 ## 本地开发
 
 需要 [Node.js 22](https://nodejs.org/)（含 npm）及支持 WebGL 2 的现代浏览器。**不用摄像头也能玩**。首次安装需要联网获取依赖和约 13 MB 的识别模型。
 
 **Windows**　下载 ZIP，解压到一个新文件夹，双击 `启动体验.cmd`。首次运行会安装依赖、构建并打开 [本机体验页](http://127.0.0.1:5273/)。以后双击会复用已有的构建。改了源码请用下面的开发模式。
 
-**开发模式**　从 ZIP 解压的读者可以在项目根目录直接执行最后两行。
+**开发模式**　前两行拉取已发布版。使用 V0.4 预览包时，在解压出的项目根目录直接执行最后两行。
 
 ```sh
 git clone https://github.com/Mahongzuo/SlimeFableAR.git
@@ -54,7 +66,7 @@ npm run dev
 | 设计新手势 | [关键点](src/tracker.ts) · [手势判断](src/gesture.ts) · [指尖按压](src/contact.ts) |
 | 改进桌面定位 | [相机](src/camera.ts) · [平面跟踪](src/plane.ts) · [视觉工作线程](public/vision/plane-worker.js) |
 
-第一次二创可以先替换 `public/table.webp` 和 `public/desk-tall.webp` 两张背景。换角色时注意 `public/wind.png` 的身体、五官和两片叶子使用固定的原图坐标。改变构图时也要调整 UV 映射。
+第一次二创可以先替换 `public/table.webp` 和 `public/desk-tall.webp` 两张背景。换背景后同步调整 `src/cutout.ts` 的选区。六套身体在 `public/elements.webp`，表情位置和属性在 `src/companions.ts`，头饰见 `src/crowns.ts` 和 `src/sprout.ts`。
 
 ## 构建与分享
 

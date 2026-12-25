@@ -1,0 +1,65 @@
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:4/3){#desk img{object-position:50% 37%}}
+#friends,#feedBtn,#tray,#correction,.lasso button{
+ background:#fff8df;border:1.7px solid #69462a;color:#503921;box-shadow:1px 3px 3px #58311342;
+ border-radius:15px 9px 13px 10px;gap:6px;font:18px Kai,sans-serif;backdrop-filter:none
+}
+#friends{transform:rotate(-2deg);padding:2px 10px;min-height:46px}
+#friends canvas{width:45px}
+#friends span{max-width:7em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+body:not(.trial) #friends span{display:none}
+#feedBtn{position:fixed;right:3vw;top:max(87px,calc(env(safe-area-inset-top) + 72px));padding:0 12px 0 5px;min-height:42px;transform:rotate(2deg)}
+#feedBtn svg{width:34px;height:36px}
+#tray,#correction{position:fixed;display:flex;align-items:center;left:50%;transform:translateX(-50%);padding:6px 9px;z-index:3}
+#tray{bottom:max(6vh,calc(env(safe-area-inset-bottom) + 13px));gap:1px;width:min(96vw,520px);border-radius:23px 17px 21px 17px}
+#tray button,#correction button{background:none;color:inherit;border:none;backdrop-filter:none;flex-direction:column;gap:0;touch-action:none;font:inherit;padding:0;flex:1;min-width:0}
+#tray button{font-size:clamp(13px,3.7vw,16px)}
+#tray button:hover{background:#ffe5a669;transform:translateY(-4px)}
+#tray svg{width:100%;height:clamp(37px,11.5vw,56px);pointer-events:none}
+#tray #album svg{width:76%;stroke-width:1.4}
+#tray:not([hidden])~#dock .bar{visibility:hidden}
+#correction{bottom:max(5vh,calc(env(safe-area-inset-bottom) + 12px));padding:7px 14px;white-space:nowrap;font-size:16px;gap:13px}
+#correction button{padding:0 10px;background:#eddbaf;min-height:36px;border-radius:9px}
+#correction:not([hidden])~#dock .bar{visibility:hidden}
+#morsel{position:fixed;z-index:4;transform:translate(-50%,-50%);background:none;backdrop-filter:none;cursor:grab;border:0;touch-action:none;padding:0;pointer-events:auto}
+#morsel canvas{width:clamp(58px,11vmin,92px);height:clamp(58px,11vmin,92px);object-fit:contain;filter:drop-shadow(0 3px 2px #4a1f1f66) drop-shadow(0 0 2px white)}
+#morsel.yum canvas{transform:scale(.68);filter:drop-shadow(0 0 6px #fffa81)}
+body:has(#morsel:not([hidden])) #stage{cursor:grabbing}
+#stage,#tray,#morsel,.lasso canvas{-webkit-touch-callout:none;-webkit-user-select:none}
+.lasso{width:min(92vw,660px);padding:18px}
+.lasso h2,.lasso p{margin:0 0 9px}
+.lasso canvas{display:block;max-width:100%;max-height:57dvh;touch-action:none;margin:auto;border-radius:8px;cursor:crosshair}
+.lasso div,.row,#rename{display:flex;gap:8px;justify-content:center;align-items:center}
+.lasso button{flex:1;margin-top:12px;padding:0}
+.lasso button:last-child,#contents #trick,#contents #yes,#contents #exportPet{background:#396544;color:#fff4d4}
+#sheet:has(#family),#sheet:has(#portrait){padding:24px;width:min(94vw,470px);color-scheme:light;font-family:Kai,sans-serif}
+#family{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#contents #family button{flex-direction:column;background:linear-gradient(10deg,#fff7de,var(--tone));color:#493821;padding:5px;border:1.5px solid #ad8b55;gap:1px;font-size:16px;margin:0}
+#contents #family button[aria-pressed=true]{outline:3px solid #507f4c;outline-offset:-3px}
+#family canvas{height:clamp(44px,8dvh,78px);max-width:100%}
+#entry{margin-top:15px;border-block:1px dashed #b19771;padding:10px 0 14px}
+#contents #entry p{margin:6px 0;font-size:16px;line-height:1.6}
+#contents #rename button,#contents .row button{padding:3px 6px;min-height:40px;margin-top:9px;font:16px Kai,sans-serif}
+#contents #rename button{width:60px;margin:0}
+#contents #name{font:22px Kai,sans-serif;color:#47351d;background:transparent;border:0;border-bottom:1px dotted #795432;flex:1;min-width:0}
+#contents #rename button,#contents .row button{color:#47351d;background:#ffecca}
+.hearts{color:#b34930;margin-top:6px;font-size:19px}
+#contents details{margin-top:13px;font-size:15px;cursor:pointer}
+#notice:not(:empty){color:#a34229;margin-top:12px}
+#portrait canvas{display:block;max-width:100%;max-height:46dvh;margin:auto;border-radius:10px}
+@media(max-width:740px),(max-aspect-ratio:107/100){
+ #feedBtn{top:max(76px,calc(env(safe-area-inset-top) + 64px));font-size:16px;min-height:35px}
+ #feedBtn svg{width:28px;height:30px}
+ #friends{font-size:16px;gap:3px;min-height:39px;padding:1px 6px}
+ #friends span{max-width:4.9em}
+ #friends canvas{width:34px}
+ body:not(.trial) #friends{padding:1px 4px;font-size:0;gap:0}
+ body:not(.trial) #mode{font-size:13px;padding:0 6px;gap:3px}
+ body:not(.trial) #mode svg{display:none}
+ #sheet:has(#family){padding:22px 16px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #tray,#correction{bottom:7px}#feedBtn{top:71px}
+ body:has(#tray:not([hidden])) #hint{visibility:hidden}
+ .lasso canvas{max-height:44dvh}
+}#tray:not([hidden])~#dock #hint{transform:translateY(-22px) rotate(-1deg)}
+@media(max-width:740px){#tray:not([hidden])~#dock #hint{transform:translateY(-37px) rotate(-1deg);font-size:17px}}
